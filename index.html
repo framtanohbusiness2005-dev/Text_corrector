@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f0f0e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Éditeur IA" />
+  <meta name="description" content="Améliorez votre texte avec Claude AI" />
+  <title>Éditeur IA</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #0f0f0e;
+      --bg2: #1a1916;
+      --bg3: #232220;
+      --border: rgba(232,224,208,0.1);
+      --border2: rgba(232,224,208,0.18);
+      --cream: #e8e0d0;
+      --cream2: rgba(232,224,208,0.65);
+      --cream3: rgba(232,224,208,0.35);
+      --gold: #c9a96e;
+      --gold2: rgba(201,169,110,0.15);
+      --green: #4a9e7a;
+      --green-bg: rgba(74,158,122,0.12);
+      --amber: #c4843a;
+      --amber-bg: rgba(196,132,58,0.12);
+      --blue: #5a8fc4;
+      --blue-bg: rgba(90,143,196,0.12);
+      --red: #c45a5a;
+      --safe: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--cream);
+      font-family: 'Outfit', sans-serif;
+      overscroll-behavior: none;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+
+    /* ── Header ── */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px 14px;
+      border-bottom: 0.5px solid var(--border);
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-icon {
+      width: 34px; height: 34px;
+      border: 0.5px solid var(--border2);
+      border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--bg2);
+    }
+
+    .logo-icon svg { width: 18px; height: 18px; }
+
+    .logo-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 20px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      color: var(--cream);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 400;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 20px;
+      border: 0.5px solid var(--gold);
+      color: var(--gold);
+      background: var(--gold2);
+    }
+
+    /* ── Main scroll area ── */
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding-bottom: calc(80px + var(--safe));
+    }
+
+    /* ── Section labels ── */
+    .sec-label {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--cream3);
+      margin-bottom: 8px;
+    }
+
+    /* ── Textarea card ── */
+    .card {
+      background: var(--bg2);
+      border: 0.5px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 10px 14px;
+      border-bottom: 0.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-title {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--cream3);
+    }
+
+    .char-count {
+      font-size: 11px;
+      color: var(--cream3);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 160px;
+      background: transparent;
+      border: none;
+      outline: none;
+      resize: none;
+      padding: 14px;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 17px;
+      line-height: 1.8;
+      color: var(--cream);
+      caret-color: var(--gold);
+    }
+
+    textarea::placeholder {
+      color: var(--cream3);
+      font-style: italic;
+    }
+
+    .paste-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0 14px 12px;
+      padding: 7px 12px;
+      background: var(--bg3);
+      border: 0.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 12px;
+      color: var(--cream3);
+      cursor: pointer;
+      width: fit-content;
+      transition: border-color 0.15s;
+    }
+
+    .paste-btn:active { border-color: var(--border2); }
+
+    /* ── Options pills ── */
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .pill {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 400;
+      padding: 5px 12px;
+      border-radius: 20px;
+      border: 0.5px solid var(--border2);
+      background: var(--bg2);
+      color: var(--cream3);
+      cursor: pointer;
+      transition: all 0.18s;
+      user-select: none;
+    }
+
+    .pill.on {
+      background: var(--cream);
+      color: var(--bg);
+      border-color: transparent;
+      font-weight: 500;
+    }
+
+    .pill-dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    /* ── Analyze button (fixed bottom) ── */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0; right: 0;
+      padding: 12px 18px;
+      padding-bottom: calc(12px + var(--safe));
+      background: linear-gradient(transparent, var(--bg) 30%);
+      z-index: 20;
+    }
+
+    .analyze-btn {
+      width: 100%;
+      padding: 15px;
+      background: var(--cream);
+      color: var(--bg);
+      border: none;
+      border-radius: 14px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: opacity 0.15s, transform 0.1s;
+      letter-spacing: 0.01em;
+    }
+
+    .analyze-btn:active { transform: scale(0.98); opacity: 0.85; }
+    .analyze-btn:disabled { opacity: 0.3; }
+
+    /* ── Result card ── */
+    .result-card {
+      background: var(--bg2);
+      border: 0.5px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: none;
+    }
+
+    .result-card.visible { display: block; }
+
+    .result-header {
+      padding: 12px 16px;
+      border-bottom: 0.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .score-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .score-label {
+      font-size: 11px;
+      color: var(--cream3);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .score-track {
+      width: 90px;
+      height: 3px;
+      background: var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .score-fill {
+      height: 100%;
+      background: var(--gold);
+      border-radius: 2px;
+      transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
+      width: 0%;
+    }
+
+    .score-val {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--gold);
+    }
+
+    .copy-btn {
+      font-size: 11px;
+      padding: 4px 10px;
+      border: 0.5px solid var(--border2);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--cream3);
+      cursor: pointer;
+      letter-spacing: 0.04em;
+    }
+
+    .copy-btn:active { background: var(--bg3); }
+
+    /* ── Corrected text ── */
+    .corrected-block {
+      padding: 16px;
+      border-bottom: 0.5px solid var(--border);
+    }
+
+    .corrected-label {
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--green);
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    .corrected-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 17px;
+      line-height: 1.8;
+      color: var(--cream);
+    }
+
+    /* ── Suggestions ── */
+    .suggestions-list {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sug {
+      padding: 11px 13px;
+      border-radius: 10px;
+      border-left: 2px solid;
+    }
+
+    .sug-grammar { border-color: var(--blue); background: var(--blue-bg); }
+    .sug-style   { border-color: var(--green); background: var(--green-bg); }
+    .sug-clarity { border-color: var(--amber); background: var(--amber-bg); }
+
+    .sug-type {
+      font-size: 10px;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .sug-grammar .sug-type { color: var(--blue); }
+    .sug-style .sug-type   { color: var(--green); }
+    .sug-clarity .sug-type { color: var(--amber); }
+
+    .sug-prob {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--cream);
+      margin-bottom: 3px;
+      line-height: 1.5;
+    }
+
+    .sug-fix {
+      font-size: 13px;
+      color: var(--cream2);
+      line-height: 1.5;
+    }
+
+    /* ── Loading ── */
+    .loading-state {
+      padding: 28px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .dot-pulse span {
+      display: inline-block;
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--gold);
+      margin: 0 2px;
+      animation: dp 1.2s ease-in-out infinite;
+    }
+
+    .dot-pulse span:nth-child(2) { animation-delay: 0.2s; }
+    .dot-pulse span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes dp {
+      0%,80%,100% { transform: translateY(0); opacity: 0.3; }
+      40% { transform: translateY(-5px); opacity: 1; }
+    }
+
+    .loading-text {
+      font-size: 13px;
+      color: var(--cream3);
+    }
+
+    /* ── Empty result ── */
+    .empty-msg {
+      padding: 20px 16px;
+      font-size: 13px;
+      color: var(--cream3);
+      font-style: italic;
+      font-family: 'Cormorant Garamond', serif;
+    }
+
+    /* ── Install banner ── */
+    .install-banner {
+      background: var(--bg3);
+      border: 0.5px solid var(--border2);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: none;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .install-banner.show { display: flex; }
+
+    .install-icon {
+      width: 36px; height: 36px;
+      background: var(--bg2);
+      border: 0.5px solid var(--border2);
+      border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .install-text { flex: 1; }
+    .install-title { font-size: 13px; font-weight: 500; color: var(--cream); margin-bottom: 2px; }
+    .install-sub { font-size: 11px; color: var(--cream3); }
+
+    .install-btn {
+      padding: 7px 14px;
+      background: var(--cream);
+      color: var(--bg);
+      border: none;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* ── iOS install tip ── */
+    .ios-tip {
+      background: var(--bg3);
+      border: 0.5px solid var(--border2);
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 13px;
+      color: var(--cream2);
+      line-height: 1.6;
+      display: none;
+    }
+
+    .ios-tip.show { display: block; }
+    .ios-tip strong { color: var(--cream); }
+    .ios-tip .step { display: flex; align-items: baseline; gap: 8px; margin-top: 6px; }
+    .ios-tip .num { color: var(--gold); font-weight: 500; font-size: 12px; flex-shrink: 0; }
+
+    /* ── Divider ── */
+    .divider {
+      height: 0.5px;
+      background: var(--border);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M3 14L7 6L11 10L14 4" stroke="#c9a96e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="14" cy="4" r="1.5" fill="#c9a96e"/>
+        </svg>
+      </div>
+      <span class="logo-name">Éditeur IA</span>
+    </div>
+    <div class="header-right">
+      <span class="badge">Claude</span>
+    </div>
+  </header>
+
+  <!-- Scroll content -->
+  <div class="scroll-area">
+
+    <!-- Install banner (Android Chrome) -->
+    <div class="install-banner" id="installBanner">
+      <div class="install-icon">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <path d="M10 3v10M6 9l4 4 4-4" stroke="#c9a96e" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M3 15h14" stroke="#c9a96e" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="install-text">
+        <div class="install-title">Installer l'application</div>
+        <div class="install-sub">Accès rapide depuis l'écran d'accueil</div>
+      </div>
+      <button class="install-btn" onclick="triggerInstall()">Installer</button>
+    </div>
+
+    <!-- iOS install tip -->
+    <div class="ios-tip" id="iosTip">
+      <strong>Installer sur iPhone / iPad</strong>
+      <div class="step"><span class="num">1.</span><span>Appuyez sur le bouton Partage <strong>⬆</strong> en bas de Safari</span></div>
+      <div class="step"><span class="num">2.</span><span>Faites défiler et choisissez <strong>« Sur l'écran d'accueil »</strong></span></div>
+      <div class="step"><span class="num">3.</span><span>Appuyez sur <strong>Ajouter</strong> — l'icône apparaît !</span></div>
+    </div>
+
+    <!-- Input -->
+    <div>
+      <div class="sec-label">Votre texte</div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Saisie</span>
+          <span class="char-count" id="charCount">0 car.</span>
+        </div>
+        <textarea id="inputText" placeholder="Écrivez ou collez votre texte ici…" rows="6"></textarea>
+        <button class="paste-btn" onclick="pasteFromClipboard()">
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+            <rect x="3" y="4" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.2"/>
+            <path d="M5 4V3a1.5 1.5 0 013 0v1" stroke="currentColor" stroke-width="1.2"/>
+          </svg>
+          Coller depuis le presse-papiers
+        </button>
+      </div>
+    </div>
+
+    <!-- Options -->
+    <div>
+      <div class="sec-label">Options d'analyse</div>
+      <div class="pills">
+        <div class="pill on" data-opt="grammaire" onclick="togglePill(this)"><span class="pill-dot"></span>Grammaire</div>
+        <div class="pill on" data-opt="orthographe" onclick="togglePill(this)"><span class="pill-dot"></span>Orthographe</div>
+        <div class="pill on" data-opt="ponctuation" onclick="togglePill(this)"><span class="pill-dot"></span>Ponctuation</div>
+        <div class="pill on" data-opt="style" onclick="togglePill(this)"><span class="pill-dot"></span>Style</div>
+        <div class="pill on" data-opt="clarté" onclick="togglePill(this)"><span class="pill-dot"></span>Clarté & lisibilité</div>
+      </div>
+    </div>
+
+    <!-- Result -->
+    <div id="resultCard" class="result-card">
+      <div class="result-header">
+        <div class="score-row">
+          <span class="score-label">Score</span>
+          <div class="score-track"><div class="score-fill" id="scoreFill"></div></div>
+          <span class="score-val" id="scoreVal">—</span>
+        </div>
+        <button class="copy-btn" id="copyBtn" onclick="copyText()" style="display:none">Copier</button>
+      </div>
+      <div id="resultBody"></div>
+    </div>
+
+    <div style="height:8px"></div>
+  </div>
+
+  <!-- Bottom bar -->
+  <div class="bottom-bar">
+    <button class="analyze-btn" id="analyzeBtn" onclick="analyze()">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <path d="M8 1.5L9.8 5.8H14.2L10.8 8.5L12.2 12.8L8 10.1L3.8 12.8L5.2 8.5L1.8 5.8H6.2L8 1.5Z" fill="currentColor"/>
+      </svg>
+      Analyser avec Claude
+    </button>
+  </div>
+
+  <script>
+    // ── PWA: register service worker ──
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+
+    // ── Install prompt ──
+    let deferredPrompt = null;
+
+    function isIOS() {
+      return /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+    }
+
+    function isInStandaloneMode() {
+      return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    }
+
+    if (!isInStandaloneMode()) {
+      if (isIOS()) {
+        document.getElementById('iosTip').classList.add('show');
+      }
+
+      window.addEventListener('beforeinstallprompt', e => {
+        e.preventDefault();
+        deferredPrompt = e;
+        document.getElementById('installBanner').classList.add('show');
+      });
+    }
+
+    function triggerInstall() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(() => {
+          deferredPrompt = null;
+          document.getElementById('installBanner').classList.remove('show');
+        });
+      }
+    }
+
+    // ── Textarea ──
+    const inputText = document.getElementById('inputText');
+    inputText.addEventListener('input', () => {
+      const n = inputText.value.length;
+      document.getElementById('charCount').textContent = n + ' car.';
+    });
+
+    async function pasteFromClipboard() {
+      try {
+        const text = await navigator.clipboard.readText();
+        inputText.value = text;
+        inputText.dispatchEvent(new Event('input'));
+      } catch {
+        inputText.focus();
+      }
+    }
+
+    function togglePill(el) { el.classList.toggle('on'); }
+
+    function getOpts() {
+      return [...document.querySelectorAll('.pill.on')].map(p => p.dataset.opt);
+    }
+
+    // ── Copy ──
+    let correctedText = '';
+
+    function copyText() {
+      if (!correctedText) return;
+      navigator.clipboard.writeText(correctedText).catch(() => {});
+      const btn = document.getElementById('copyBtn');
+      btn.textContent = 'Copié ✓';
+      setTimeout(() => btn.textContent = 'Copier', 1800);
+    }
+
+    // ── Analyze ──
+    async function analyze() {
+      const text = inputText.value.trim();
+      if (!text) return;
+      const opts = getOpts();
+      if (!opts.length) return;
+
+      const btn = document.getElementById('analyzeBtn');
+      btn.disabled = true;
+
+      const card = document.getElementById('resultCard');
+      const body = document.getElementById('resultBody');
+      card.classList.add('visible');
+      document.getElementById('copyBtn').style.display = 'none';
+      document.getElementById('scoreFill').style.width = '0%';
+      document.getElementById('scoreVal').textContent = '—';
+
+      body.innerHTML = `<div class="loading-state">
+        <div class="dot-pulse"><span></span><span></span><span></span></div>
+        <span class="loading-text">Analyse en cours…</span>
+      </div>`;
+
+      card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+      const prompt = `Tu es un expert en rédaction française. Analyse ce texte et fournis des suggestions pour : ${opts.join(', ')}.
+
+Texte :
+"""
+${text}
+"""
+
+Réponds UNIQUEMENT en JSON valide (sans markdown, sans backticks) :
+{
+  "score": <0-100>,
+  "texte_corrige": "<version améliorée>",
+  "suggestions": [
+    { "type": "<grammaire|orthographe|ponctuation|style|clarté>", "probleme": "<..>", "correction": "<..>" }
+  ]
+}
+Max 5 suggestions. Si le texte est excellent, dis-le.`;
+
+      try {
+        const res = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: 'claude-sonnet-4-20250514',
+            max_tokens: 1000,
+            messages: [{ role: 'user', content: prompt }]
+          })
+        });
+
+        const data = await res.json();
+        const raw = (data.content || []).map(b => b.text || '').join('');
+        const parsed = JSON.parse(raw.replace(/```json|```/g, '').trim());
+
+        correctedText = parsed.texte_corrige || '';
+
+        let html = '';
+
+        if (correctedText && correctedText !== text) {
+          html += `<div class="corrected-block">
+            <div class="corrected-label">Texte corrigé</div>
+            <div class="corrected-text">${correctedText.replace(/</g,'&lt;')}</div>
+          </div>`;
+        }
+
+        if (parsed.suggestions?.length) {
+          html += '<div class="suggestions-list">';
+          for (const s of parsed.suggestions) {
+            const t = (s.type || '').toLowerCase();
+            const cls = t === 'style' ? 'sug-style' : t === 'clarté' ? 'sug-clarity' : 'sug-grammar';
+            html += `<div class="sug ${cls}">
+              <div class="sug-type">${s.type || 'suggestion'}</div>
+              <div class="sug-prob">${s.probleme || ''}</div>
+              <div class="sug-fix">${s.correction || ''}</div>
+            </div>`;
+          }
+          html += '</div>';
+        }
+
+        if (!html) {
+          html = '<div class="empty-msg">Votre texte est déjà bien rédigé — aucune correction majeure !</div>';
+        }
+
+        body.innerHTML = html;
+
+        const score = Math.min(100, Math.max(0, parseInt(parsed.score) || 0));
+        setTimeout(() => {
+          document.getElementById('scoreFill').style.width = score + '%';
+          document.getElementById('scoreVal').textContent = score + '/100';
+        }, 100);
+
+        if (correctedText) document.getElementById('copyBtn').style.display = 'block';
+
+      } catch {
+        body.innerHTML = '<div class="empty-msg" style="color:var(--red)">Erreur de connexion. Vérifiez votre réseau et réessayez.</div>';
+      }
+
+      btn.disabled = false;
+    }
+  </script>
+</body>
+</html>
